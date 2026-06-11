@@ -43,7 +43,14 @@ class GameApp {
       finalScoreboard: document.getElementById('final-scoreboard'),
       offlineBanner: document.getElementById('offline-banner'),
       soundIconText: document.querySelector('.sound-icon-text'),
-      confettiContainer: document.getElementById('confetti-container')
+      confettiContainer: document.getElementById('confetti-container'),
+      btnModeMulti: document.getElementById('btn-mode-multi'),
+      btnModeSingle: document.getElementById('btn-mode-single'),
+      panelMulti: document.getElementById('panel-multi'),
+      panelSingle: document.getElementById('panel-single'),
+      btnStartSingle: document.getElementById('btn-start-single'),
+      spBotCount: document.getElementById('sp-bot-count'),
+      spDiffBtns: document.querySelectorAll('.sp-diff-btn')
     };
 
     this.state = {
@@ -132,10 +139,9 @@ class GameApp {
     this.els.btnCreate.addEventListener('click', () => this.connectAndJoin('create'));
     this.els.btnJoin.addEventListener('click', () => this.connectAndJoin('join'));
 
-    // Name validation: disable action buttons until name is entered
     const updateActionBtns = () => {
       const hasName = this.els.nameInput.value.trim().length > 0;
-      ['btn-create-room', 'btn-join-room', 'btn-vs-bot'].forEach(id => {
+      ['btn-create-room', 'btn-join-room', 'btn-start-single'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('disabled', !hasName);
       });
@@ -143,12 +149,34 @@ class GameApp {
     this.els.nameInput.addEventListener('input', updateActionBtns);
     updateActionBtns();
 
-    // VS BOT — auto-creates a private room and starts immediately (bypasses lobby)
-    document.getElementById('btn-vs-bot').addEventListener('click', () => {
+    this.els.btnModeMulti.addEventListener('click', () => {
+      this.els.btnModeMulti.classList.add('active');
+      this.els.btnModeSingle.classList.remove('active');
+      this.els.panelMulti.classList.remove('hidden');
+      this.els.panelSingle.classList.add('hidden');
+    });
+
+    this.els.btnModeSingle.addEventListener('click', () => {
+      this.els.btnModeSingle.classList.add('active');
+      this.els.btnModeMulti.classList.remove('active');
+      this.els.panelSingle.classList.remove('hidden');
+      this.els.panelMulti.classList.add('hidden');
+    });
+
+    let selectedDiff = 'easy';
+    this.els.spDiffBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        this.els.spDiffBtns.forEach(b => b.classList.remove('active'));
+        e.currentTarget.classList.add('active');
+        selectedDiff = e.currentTarget.dataset.diff;
+      });
+    });
+
+    this.els.btnStartSingle.addEventListener('click', () => {
       const hasName = this.els.nameInput.value.trim().length > 0;
       if (!hasName) { this.showBanner('Enter your name first!'); return; }
       const name = this.els.nameInput.value.trim();
-      const room = 'BOT' + Math.random().toString(36).substring(2, 5).toUpperCase();
+      const room = 'OFF' + Math.random().toString(36).substring(2, 6).toUpperCase();
       this.state.roomId = room;
       this.stopWatcher();
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -156,7 +184,8 @@ class GameApp {
       this.ws = new WsClient(wsUrl, this.onMessage.bind(this));
       this.ws.connect().then(() => {
         this.ws.joinRoom(room, name, this.state.localColor, 'create');
-        this._pendingBotMode = true;
+        const botCount = parseInt(this.els.spBotCount.value, 10);
+        this._pendingBotMode = { count: botCount, difficulty: selectedDiff };
       }).catch(() => {
         this.showBanner('Failed to connect to the server.');
         this.connectWatcher();
@@ -486,9 +515,10 @@ class GameApp {
       case 'joined_room':
         this.state.localPlayerId = data.id;
         if (this._pendingBotMode) {
+          const cfg = this._pendingBotMode;
           this._pendingBotMode = false;
           // Skip lobby — immediately request a bot game
-          this.ws.send({ type: 'request_start', botMode: true });
+          this.ws.send({ type: 'request_start', botMode: true, botCount: cfg.count, botDifficulty: cfg.difficulty });
           // Don't show lobby screen; game_start will transition us
         } else {
           this.showScreen('lobby');

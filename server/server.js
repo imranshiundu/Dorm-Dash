@@ -155,6 +155,11 @@ wss.on('connection', (ws) => {
         return;
       }
 
+      if (intent === 'join' && r && r.botMode) {
+        ws.send(JSON.stringify({ type: 'join_error', message: "This room is in single-player offline mode." }));
+        return;
+      }
+
       if (intent === 'create' && r) {
         ws.send(JSON.stringify({ type: 'join_error', message: "Room already exists! Try joining it instead." }));
         return;
@@ -238,26 +243,32 @@ wss.on('connection', (ws) => {
 
         // Only add a bot when botMode is explicitly requested
         if (room.botMode) {
-          const botId = 'bot_' + generateId();
-          room.players.set(botId, {
-            id: botId,
-            ws: null,
-            name: 'Bot',
-            color: 'red',
-            score: 0,
-            x: 700,
-            y: 350,
-            dx: 0,
-            dy: 0,
-            isMoving: false,
-            powerups: {},
-            targetX: 700,
-            targetY: 350,
-            // Bot AI state
-            botState: 'wander',       // wander | chase_ember | chase_powerup | evade_cloud
-            botStateTimer: 0,
-            botReactionDelay: 0,      // ticks before bot "notices" a new target
-          });
+          const botCount = data.botCount || 1;
+          const botDiff = data.botDifficulty || 'medium';
+          const colors = ['red', 'blue', 'yellow'];
+          for (let b = 0; b < botCount; b++) {
+            const botId = 'bot_' + generateId();
+            room.players.set(botId, {
+              id: botId,
+              ws: null,
+              name: 'Bot ' + (b + 1),
+              color: colors[b % colors.length],
+              score: 0,
+              x: 600 + b * 100,
+              y: 350,
+              dx: 0,
+              dy: 0,
+              isMoving: false,
+              powerups: {},
+              targetX: 600 + b * 100,
+              targetY: 350,
+              // Bot AI state
+              botState: 'wander',
+              botStateTimer: 0,
+              botReactionDelay: 0,
+              botDifficulty: botDiff
+            });
+          }
         }
 
         spawnEmber(room); spawnEmber(room); spawnEmber(room);
@@ -526,7 +537,13 @@ function gameTick(room) {
       // ── SMART BOT AI ──────────────────────────────────────
       // Difficulty: bot gets faster reactions as game progresses
       const gameProgress = 1 - (room.timer / room.roundTime); // 0→1
-      const reactionInterval = Math.max(8, 30 - Math.floor(gameProgress * 22)); // ticks
+      
+      let baseReaction = 30;
+      let scaling = 22;
+      if (p.botDifficulty === 'easy') { baseReaction = 45; scaling = 15; }
+      else if (p.botDifficulty === 'hard') { baseReaction = 15; scaling = 10; }
+      const reactionInterval = Math.max(5, baseReaction - Math.floor(gameProgress * scaling)); // ticks
+
       p.botStateTimer = (p.botStateTimer || 0) + 1;
 
       if (p.botStateTimer >= reactionInterval) {
@@ -573,7 +590,10 @@ function gameTick(room) {
             p.botState = 'chase_powerup';
           } else if (nearestEmber) {
             // Add small imperfection — bot misses slightly (harder at end of game)
-            const jitter = Math.max(0, 30 - Math.floor(gameProgress * 28));
+            let maxJitter = 30;
+            if (p.botDifficulty === 'easy') maxJitter = 100;
+            else if (p.botDifficulty === 'hard') maxJitter = 0;
+            const jitter = Math.max(0, maxJitter - Math.floor(gameProgress * (maxJitter * 0.8)));
             p.targetX = nearestEmber.x + (Math.random() - 0.5) * jitter;
             p.targetY = nearestEmber.y + (Math.random() - 0.5) * jitter;
             p.botState = 'chase_ember';
