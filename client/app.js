@@ -49,8 +49,7 @@ class GameApp {
       panelMulti: document.getElementById('panel-multi'),
       panelSingle: document.getElementById('panel-single'),
       btnStartSingle: document.getElementById('btn-start-single'),
-      spBotCount: document.getElementById('sp-bot-count'),
-      spDiffBtns: document.querySelectorAll('.sp-diff-btn')
+      botSelects: document.querySelectorAll('.bot-select')
     };
 
     this.state = {
@@ -141,12 +140,33 @@ class GameApp {
 
     const updateActionBtns = () => {
       const hasName = this.els.nameInput.value.trim().length > 0;
-      ['btn-create-room', 'btn-join-room', 'btn-start-single'].forEach(id => {
+      const selectedBots = document.querySelectorAll('.bot-select:checked').length;
+      
+      ['btn-create-room', 'btn-join-room'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('disabled', !hasName);
       });
+      
+      const btnStartSingle = document.getElementById('btn-start-single');
+      if (btnStartSingle) {
+        btnStartSingle.classList.toggle('disabled', !hasName || selectedBots === 0 || selectedBots > 3);
+      }
     };
     this.els.nameInput.addEventListener('input', updateActionBtns);
+    
+    // Checkbox toggles
+    this.els.botSelects.forEach(cb => {
+      cb.addEventListener('change', (e) => {
+        e.target.closest('.bot-card').classList.toggle('selected', e.target.checked);
+        updateActionBtns();
+      });
+    });
+    
+    // Initial UI state setup for bots
+    this.els.botSelects.forEach(cb => {
+       if (cb.checked) cb.closest('.bot-card').classList.add('selected');
+    });
+    
     updateActionBtns();
 
     this.els.btnModeMulti.addEventListener('click', () => {
@@ -163,18 +183,16 @@ class GameApp {
       this.els.panelMulti.classList.add('hidden');
     });
 
-    let selectedDiff = 'easy';
-    this.els.spDiffBtns.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        this.els.spDiffBtns.forEach(b => b.classList.remove('active'));
-        e.currentTarget.classList.add('active');
-        selectedDiff = e.currentTarget.dataset.diff;
-      });
-    });
-
     this.els.btnStartSingle.addEventListener('click', () => {
+      if (this.els.btnStartSingle.classList.contains('disabled')) return;
       const hasName = this.els.nameInput.value.trim().length > 0;
       if (!hasName) { this.showBanner('Enter your name first!'); return; }
+      
+      const selectedBots = Array.from(document.querySelectorAll('.bot-select:checked')).map(cb => {
+         const parts = cb.value.split('|');
+         return { name: parts[0], difficulty: parts[1], color: parts[2] };
+      });
+
       const name = this.els.nameInput.value.trim();
       const room = 'OFF' + Math.random().toString(36).substring(2, 6).toUpperCase();
       this.state.roomId = room;
@@ -184,8 +202,7 @@ class GameApp {
       this.ws = new WsClient(wsUrl, this.onMessage.bind(this));
       this.ws.connect().then(() => {
         this.ws.joinRoom(room, name, this.state.localColor, 'create');
-        const botCount = parseInt(this.els.spBotCount.value, 10);
-        this._pendingBotMode = { count: botCount, difficulty: selectedDiff };
+        this._pendingBotMode = { bots: selectedBots };
       }).catch(() => {
         this.showBanner('Failed to connect to the server.');
         this.connectWatcher();
@@ -518,7 +535,7 @@ class GameApp {
           const cfg = this._pendingBotMode;
           this._pendingBotMode = false;
           // Skip lobby — immediately request a bot game
-          this.ws.send({ type: 'request_start', botMode: true, botCount: cfg.count, botDifficulty: cfg.difficulty });
+          this.ws.send({ type: 'request_start', botMode: true, bots: cfg.bots });
           // Don't show lobby screen; game_start will transition us
         } else {
           this.showScreen('lobby');

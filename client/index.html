@@ -143,18 +143,24 @@
           </div>
 
           <div id="panel-single" class="hidden">
-            <label class="field-label">Opponents</label>
-            <select id="sp-bot-count" class="field" style="padding: 10px; margin-bottom: 15px;">
-              <option value="1">1 Bot</option>
-              <option value="2">2 Bots</option>
-              <option value="3" selected>3 Bots</option>
-            </select>
-
-            <label class="field-label">Difficulty</label>
-            <div style="display: flex; gap: 8px; margin-bottom: 24px;">
-              <button class="sp-diff-btn active" data-diff="easy">Easy</button>
-              <button class="sp-diff-btn" data-diff="medium">Med</button>
-              <button class="sp-diff-btn" data-diff="hard">Hard</button>
+            <label class="field-label">Select Opponents (1-3 max)</label>
+            <div id="sp-opponent-list" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; max-height: 250px; overflow-y: auto; padding-right: 5px;">
+              <label class="bot-card">
+                <input type="checkbox" class="bot-select" value="Timmy|easy|red" checked>
+                <div class="bot-info"><strong>Timmy (Easy)</strong><br>Slow & inaccurate. Plays red.</div>
+              </label>
+              <label class="bot-card">
+                <input type="checkbox" class="bot-select" value="Sarah|medium|blue" checked>
+                <div class="bot-info"><strong>Sarah (Medium)</strong><br>Balanced player. Plays blue.</div>
+              </label>
+              <label class="bot-card">
+                <input type="checkbox" class="bot-select" value="Jax|hard|yellow" checked>
+                <div class="bot-info"><strong>Jax (Hard)</strong><br>Fast & ruthless. Plays yellow.</div>
+              </label>
+              <label class="bot-card">
+                <input type="checkbox" class="bot-select" value="Sparky|medium|green">
+                <div class="bot-info"><strong>Sparky (Medium)</strong><br>Loves powerups. Plays green.</div>
+              </label>
             </div>
 
             <button id="btn-start-single" class="btn btn-orange btn-block" style="margin-top: 0;">Play Offline</button>

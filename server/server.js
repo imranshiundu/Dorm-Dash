@@ -243,32 +243,30 @@ wss.on('connection', (ws) => {
 
         // Only add a bot when botMode is explicitly requested
         if (room.botMode) {
-          const botCount = data.botCount || 1;
-          const botDiff = data.botDifficulty || 'medium';
-          const colors = ['red', 'blue', 'yellow'];
-          for (let b = 0; b < botCount; b++) {
+          const bots = data.bots || [{ name: 'Bot 1', difficulty: 'medium', color: 'red' }];
+          bots.forEach((b, i) => {
             const botId = 'bot_' + generateId();
             room.players.set(botId, {
               id: botId,
               ws: null,
-              name: 'Bot ' + (b + 1),
-              color: colors[b % colors.length],
+              name: b.name || ('Bot ' + (i + 1)),
+              color: b.color || ['red', 'blue', 'yellow'][i % 3],
               score: 0,
-              x: 600 + b * 100,
+              x: 600 + i * 100,
               y: 350,
               dx: 0,
               dy: 0,
               isMoving: false,
               powerups: {},
-              targetX: 600 + b * 100,
+              targetX: 600 + i * 100,
               targetY: 350,
               // Bot AI state
               botState: 'wander',
               botStateTimer: 0,
               botReactionDelay: 0,
-              botDifficulty: botDiff
+              botDifficulty: b.difficulty || 'medium'
             });
-          }
+          });
         }
 
         spawnEmber(room); spawnEmber(room); spawnEmber(room);

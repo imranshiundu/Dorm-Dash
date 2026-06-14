@@ -26,6 +26,12 @@ Play here: https://web-hosting-multiplayer.onrender.com/
 - You can copy the room link and share it with your friends to invite them.
 - If you are the Host (the first person to create the room), you can start the game once everyone is ready!
 
+### Single-Player (Offline Mode)
+- Want to play solo or test your skills? Click the **Single Player** toggle on the main screen!
+- Choose your opponents from a list of customized virtual bots (up to 3 max).
+- Each bot has distinct characteristics, difficulty levels, and playstyles (e.g., Easy/Inaccurate vs. Hard/Ruthless).
+- Click **Play Offline** to jump straight into a match against your customized AI opponents. Incoming connections from online players will be refused while in offline mode.
+
 ### In-Game Mechanics
 - **Movement:** Use the `W, A, S, D` keys, the `Arrow Keys`, or the on-screen mobile D-Pad to move your camper around the dirt compound.
 - **Goal:** Run over the flickering **embers** that spawn around the map to collect them. Each ember gives you points.
