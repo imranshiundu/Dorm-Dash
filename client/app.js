@@ -47,6 +47,7 @@ class GameApp {
       btnModeMulti: document.getElementById('btn-mode-multi'),
       btnModeSingle: document.getElementById('btn-mode-single'),
       panelMulti: document.getElementById('panel-multi'),
+      panelSingle: document.getElementById('panel-single'),
       btnStartSingle: document.getElementById('btn-start-single'),
       botSelects: document.querySelectorAll('.bot-select'),
       btnOpenSettings: document.getElementById('btn-open-settings'),
