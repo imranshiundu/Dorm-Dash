@@ -146,8 +146,8 @@
             <label class="field-label">Opponents</label>
             <div style="background: rgba(0,0,0,0.05); padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
               <div id="sp-selected-text" style="color: #5C3A21; font-weight: bold; margin-bottom: 10px;">3 Opponents Selected</div>
-              <button id="btn-open-settings" class="btn" style="background: #D6BC9A; color: #5C3A21; border-radius: 8px; padding: 8px 15px; font-size: 0.9rem;">
-                ⚙️ Configure Roster
+              <button id="btn-open-settings" class="btn btn-outline" style="padding: 10px 15px; font-size: 0.95rem; width: 100%;">
+                ⚙️ Configure Opponents
               </button>
             </div>
 
@@ -407,22 +407,28 @@
 
   <!-- Settings Dashboard Modal -->
   <div id="modal-settings" class="modal-overlay hidden">
-    <div class="card" style="width: 500px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column; box-sizing: border-box;">
-      <h2 style="margin-top:0; color:#5C3A21; text-align: center;">Opponent Roster</h2>
-      <p style="text-align: center; color: #888; margin-top: 0; margin-bottom: 15px;">Select up to 3 opponents to compete against.</p>
-      
-      <div id="sp-opponent-list" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; overflow-y: auto; flex: 1; padding-right: 5px;">
-        <label class="bot-card selected"><input type="checkbox" class="bot-select" value="Timmy|easy|red" checked><div class="bot-info"><strong>Timmy (Easy)</strong><br>Slow & inaccurate. Plays red.</div></label>
-        <label class="bot-card selected"><input type="checkbox" class="bot-select" value="Sarah|medium|blue" checked><div class="bot-info"><strong>Sarah (Medium)</strong><br>Balanced player. Plays blue.</div></label>
-        <label class="bot-card selected"><input type="checkbox" class="bot-select" value="Jax|hard|yellow" checked><div class="bot-info"><strong>Jax (Hard)</strong><br>Fast & ruthless. Plays yellow.</div></label>
-        <label class="bot-card"><input type="checkbox" class="bot-select" value="Sparky|medium|green"><div class="bot-info"><strong>Sparky (Medium)</strong><br>Loves powerups. Plays green.</div></label>
-        <label class="bot-card"><input type="checkbox" class="bot-select" value="Goliath|hard|red"><div class="bot-info"><strong>Goliath (Hard)</strong><br>Aggressive & unforgiving. Plays red.</div></label>
-        <label class="bot-card"><input type="checkbox" class="bot-select" value="Daisy|easy|yellow"><div class="bot-info"><strong>Daisy (Easy)</strong><br>Takes her time. Plays yellow.</div></label>
-        <label class="bot-card"><input type="checkbox" class="bot-select" value="Buster|medium|red"><div class="bot-info"><strong>Buster (Medium)</strong><br>Solid competitor. Plays red.</div></label>
-        <label class="bot-card"><input type="checkbox" class="bot-select" value="Luna|hard|blue"><div class="bot-info"><strong>Luna (Hard)</strong><br>Sniper precision. Plays blue.</div></label>
+    <div class="card" style="width: 500px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column; padding: 0;">
+      <!-- Header -->
+      <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 20px 20px 0 0; text-align: center; border-bottom: 2px solid rgba(0,0,0,0.1);">
+        <h2 style="margin:0; color:white; font-size: 1.2rem; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">Opponent Roster</h2>
       </div>
-      
-      <button id="btn-save-settings" class="btn btn-green btn-block" style="margin-top: 0;">Save & Close</button>
+
+      <div style="padding: 24px; display: flex; flex-direction: column; flex: 1; overflow: hidden;">
+        <p style="text-align: center; color: #888; margin-top: 0; margin-bottom: 20px; font-weight: bold; font-size: 0.95rem;">Select up to 3 opponents to compete against.</p>
+        
+        <div id="sp-opponent-list" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; overflow-y: auto; flex: 1; padding-right: 8px;">
+          <label class="bot-card selected"><input type="checkbox" class="bot-select" value="Timmy|easy|red" checked><div class="bot-info"><strong>Timmy (Easy)</strong><br>Slow & inaccurate. Plays red.</div></label>
+          <label class="bot-card selected"><input type="checkbox" class="bot-select" value="Sarah|medium|blue" checked><div class="bot-info"><strong>Sarah (Medium)</strong><br>Balanced player. Plays blue.</div></label>
+          <label class="bot-card selected"><input type="checkbox" class="bot-select" value="Jax|hard|yellow" checked><div class="bot-info"><strong>Jax (Hard)</strong><br>Fast & ruthless. Plays yellow.</div></label>
+          <label class="bot-card"><input type="checkbox" class="bot-select" value="Sparky|medium|green"><div class="bot-info"><strong>Sparky (Medium)</strong><br>Loves powerups. Plays green.</div></label>
+          <label class="bot-card"><input type="checkbox" class="bot-select" value="Goliath|hard|red"><div class="bot-info"><strong>Goliath (Hard)</strong><br>Aggressive & unforgiving. Plays red.</div></label>
+          <label class="bot-card"><input type="checkbox" class="bot-select" value="Daisy|easy|yellow"><div class="bot-info"><strong>Daisy (Easy)</strong><br>Takes her time. Plays yellow.</div></label>
+          <label class="bot-card"><input type="checkbox" class="bot-select" value="Buster|medium|red"><div class="bot-info"><strong>Buster (Medium)</strong><br>Solid competitor. Plays red.</div></label>
+          <label class="bot-card"><input type="checkbox" class="bot-select" value="Luna|hard|blue"><div class="bot-info"><strong>Luna (Hard)</strong><br>Sniper precision. Plays blue.</div></label>
+        </div>
+        
+        <button id="btn-save-settings" class="btn btn-green btn-block" style="margin-top: auto; padding: 12px; font-size: 1.1rem;">Save Settings</button>
+      </div>
     </div>
   </div>
 
