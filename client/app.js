@@ -47,9 +47,12 @@ class GameApp {
       btnModeMulti: document.getElementById('btn-mode-multi'),
       btnModeSingle: document.getElementById('btn-mode-single'),
       panelMulti: document.getElementById('panel-multi'),
-      panelSingle: document.getElementById('panel-single'),
       btnStartSingle: document.getElementById('btn-start-single'),
-      botSelects: document.querySelectorAll('.bot-select')
+      botSelects: document.querySelectorAll('.bot-select'),
+      btnOpenSettings: document.getElementById('btn-open-settings'),
+      btnSaveSettings: document.getElementById('btn-save-settings'),
+      modalSettings: document.getElementById('modal-settings'),
+      spSelectedText: document.getElementById('sp-selected-text')
     };
 
     this.state = {
@@ -151,6 +154,15 @@ class GameApp {
       if (btnStartSingle) {
         btnStartSingle.classList.toggle('disabled', !hasName || selectedBots === 0 || selectedBots > 3);
       }
+      
+      const spSelectedText = document.getElementById('sp-selected-text');
+      if (spSelectedText) {
+        if (selectedBots === 0) spSelectedText.innerText = "0 Opponents Selected";
+        else if (selectedBots > 3) spSelectedText.innerText = "Too Many Selected (Max 3)";
+        else spSelectedText.innerText = `${selectedBots} Opponent${selectedBots === 1 ? '' : 's'} Selected`;
+        
+        spSelectedText.style.color = (selectedBots > 0 && selectedBots <= 3) ? '#5C3A21' : '#F44336';
+      }
     };
     this.els.nameInput.addEventListener('input', updateActionBtns);
     
@@ -168,6 +180,17 @@ class GameApp {
     });
     
     updateActionBtns();
+
+    if (this.els.btnOpenSettings) {
+      this.els.btnOpenSettings.addEventListener('click', () => {
+        this.els.modalSettings.classList.remove('hidden');
+      });
+    }
+    if (this.els.btnSaveSettings) {
+      this.els.btnSaveSettings.addEventListener('click', () => {
+        this.els.modalSettings.classList.add('hidden');
+      });
+    }
 
     this.els.btnModeMulti.addEventListener('click', () => {
       this.els.btnModeMulti.classList.add('active');

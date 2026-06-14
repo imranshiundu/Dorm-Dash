@@ -450,3 +450,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Nunito',
 .bot-select { cursor: pointer; width: 18px; height: 18px; accent-color: #F4852A; }
 .bot-info { color: #5C3A21; font-size: 0.9rem; line-height: 1.3; }
 
+/* Modals */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 1; transition: opacity 0.3s; }
+.modal-overlay.hidden { opacity: 0; pointer-events: none; }
+
